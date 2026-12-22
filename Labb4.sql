@@ -1,7 +1,7 @@
 
- --Avkommentera för att kunna köra om skriptet från början:
- USE master;
- GO
+ ----Avkommentera för att kunna köra om skriptet från början:
+ --USE master;
+ --GO
 
  DROP DATABASE IF EXISTS SchoolDB;
  GO
