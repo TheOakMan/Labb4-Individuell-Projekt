@@ -450,12 +450,56 @@ VALUES
 
 -- Queries 
 
-SELECT * FROM StaffRole;
-SELECT * FROM Department;
-SELECT * FROM GradeScore;
-SELECT * FROM Courses;
-SELECT * FROM Staff;
-SELECT * FROM Classes;
-SELECT * FROM Students;
-SELECT * FROM Enrollments;
-SELECT * FROM Grades;
+-- 1. All personal: namn, befattning, avdelning och antal år anställd
+
+SELECT FirstName, LastName, StaffRole.Name AS Befattning, Department.Name AS Avdelning, DATEDIFF(YEAR, DateOfEmployment, GETDATE()) AS [År anställd] FROM Staff
+JOIN StaffRole
+	ON Staff.StaffRoleId = StaffRole.Id
+
+JOIN Department
+	ON Staff.DepartmentId = Department.Id;
+
+
+-- 2. Studenter som är registrerade på en pågående kurs men saknar betyg: namn, klass, kurs
+SELECT  FirstName AS Förnamn, LastName AS Efternamn, Classes.Name AS Klass, Courses.Name AS Kurs FROM Enrollments
+
+JOIN Students 
+	ON Enrollments.StudentId = Students.Id
+
+JOIN Classes
+	ON Students.ClassId = Classes.Id
+
+JOIN Courses 
+	ON Enrollments.CourseId = Courses.Id
+
+ LEFT JOIN Grades 
+	ON Grades.EnrollmentId = Enrollments.Id
+
+WHERE Enrollments.IsOngoing = 1
+	AND Grades.GradeScoreId IS NULL;
+
+
+-- 3. Per avdelning: total månatlig lönekostnad, medellön och antal anställda, i samma query
+
+SELECT Department.Name AS Avdelning, SUM(Salary) AS [Total lön], AVG(Salary) AS Medellön, COUNT(Staff.DepartmentId) AS [Total anställda] FROM Staff
+
+JOIN Department
+	ON Staff.DepartmentId = Department.Id
+
+GROUP BY Department.Name;
+
+
+-- 4. Alla lärare och hur många betyg varje lärare har satt, även lärare med 0 betyg
+
+SELECT FirstName AS Förnamn, LastName AS Efternamn, COUNT(Grades.Id) AS [Antal betyg] FROM Staff
+
+JOIN StaffRole
+	ON Staff.StaffRoleId = StaffRole.Id
+
+LEFT JOIN Grades
+	ON Grades.StaffId = Staff.Id
+
+WHERE StaffRole.Name = 'Lärare'
+
+GROUP BY Staff.FirstName, Staff.LastName;
+
