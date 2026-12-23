@@ -430,8 +430,11 @@ namespace Labb4_Individuell_Projekt
             Console.WriteLine("Hämtar data...");
 
             using var context = new SchoolDbContext();
+            var departmentList = context.Departments.ToList();
             var staffRoleList = context.StaffRoles.ToList();
             bool validInput = false;
+            decimal salary = 0;
+            int selectedDepartmentId = 0;
             int selectedRoleId = 0;
             string? errorMessage = null;
             string? socialSecurityNumber = "";
@@ -473,6 +476,38 @@ namespace Labb4_Individuell_Projekt
                 }
             }
 
+            // Choosing department
+            while (!validInput)
+            {
+                Console.Clear();
+                Console.WriteLine("Vilken avdelning ska den anställda jobba i?");
+
+                foreach (var department in departmentList)
+                {
+                    Console.WriteLine($"{department.Id}. {department.Name}");
+                }
+
+                if (errorMessage != null)
+                {
+                    ErrorMessage(errorMessage);
+                    errorMessage = null;
+                }
+
+                int userInput = int.TryParse(Console.ReadLine(), out int result) ? result : 0;
+
+                if (departmentList.Any(department => department.Id == userInput))
+                {
+                    selectedDepartmentId = userInput;
+                    validInput = true;
+                }
+                else
+                {
+                    errorMessage = "Fel input. Skriv ett giltigt id.";
+                }
+            }
+
+
+            validInput = false;
             // Choosing role
             while (!validInput)
             {
@@ -503,13 +538,43 @@ namespace Labb4_Individuell_Projekt
                 }
             }
 
+            validInput = false;
+            // Choosing salary
+            while (!validInput)
+            {
+                Console.Clear();
+                Console.WriteLine("Vad blir deras lön?");
+
+                
+                if (errorMessage != null)
+                {
+                    ErrorMessage(errorMessage);
+                    errorMessage = null;
+                }
+
+                decimal userInput = decimal.TryParse(Console.ReadLine(), out decimal result) ? result : 0;
+
+                if (userInput > 0)
+                {
+                    salary = userInput;
+                    validInput = true;
+                }
+                else
+                {
+                    errorMessage = "Fel input. Skriv ett giltigt tal.";
+                }
+            }
+
             Staff newStaff = new Staff
             {
                 FirstName = firstName,
                 LastName = lastName,
                 SocialSecurityNumber = socialSecurityNumber,
                 DateOfEmployment = DateOnly.FromDateTime(dateOfEmployment),
-                StaffRoleId = selectedRoleId
+                DepartmentId = selectedDepartmentId,
+                StaffRoleId = selectedRoleId,
+                Salary = salary
+
             };
             context.Staff.Add(newStaff);
             context.SaveChanges();
@@ -520,6 +585,7 @@ namespace Labb4_Individuell_Projekt
             Console.ReadKey();
         }
 
+       
         static void ErrorMessage(string message)
         {
             Console.WriteLine();
