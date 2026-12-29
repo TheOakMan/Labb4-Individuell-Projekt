@@ -585,7 +585,44 @@ namespace Labb4_Individuell_Projekt
             Console.ReadKey();
         }
 
-       
+       static int ChooseId(string question, List<string> options, List<int> validIds)
+        {
+            int selectedId = 0;
+            bool validInput= false;
+            string? errorMessage = null;
+
+            while (!validInput)
+            {
+                Console.Clear();
+                Console.WriteLine(question);
+
+
+                foreach (var option in options)
+                {
+                    Console.WriteLine(option);
+                }
+
+                if (errorMessage != null)
+                {
+                    ErrorMessage(errorMessage);
+                    errorMessage = null;
+                }
+
+                int userInput = int.TryParse(Console.ReadLine(), out int result) ? result : 0;
+
+                if (validIds.Contains(userInput))
+                {
+                    selectedId = userInput;
+                    validInput = true;
+                }
+                else
+                {
+                    errorMessage = "Fel input. Skriv ett giltigt tal.";
+                }
+            }
+            return selectedId;
+        }
+
         static void ErrorMessage(string message)
         {
             Console.WriteLine();

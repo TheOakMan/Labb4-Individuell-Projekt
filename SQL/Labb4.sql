@@ -452,7 +452,7 @@ VALUES
 
 -- 1. All personal: namn, befattning, avdelning och antal år anställd
 
-SELECT FirstName, LastName, StaffRole.Name AS Befattning, Department.Name AS Avdelning, DATEDIFF(YEAR, DateOfEmployment, GETDATE()) AS [År anställd] FROM Staff
+SELECT FirstName, LastName, StaffRole.Name AS Befattning, Department.Name AS Avdelning, DATEDIFF(DAY, DateOfEmployment, GETDATE()) / 365 AS [År anställd] FROM Staff
 JOIN StaffRole
 	ON Staff.StaffRoleId = StaffRole.Id
 
