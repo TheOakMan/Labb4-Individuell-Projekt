@@ -432,10 +432,7 @@ namespace Labb4_Individuell_Projekt
             using var context = new SchoolDbContext();
             var departmentList = context.Departments.ToList();
             var staffRoleList = context.StaffRoles.ToList();
-            bool validInput = false;
             decimal salary = 0;
-            int selectedDepartmentId = 0;
-            int selectedRoleId = 0;
             string? errorMessage = null;
             string? socialSecurityNumber = "";
             DateTime dateOfEmployment = DateTime.MinValue;
@@ -477,70 +474,32 @@ namespace Labb4_Individuell_Projekt
             }
 
             // Choosing department
-            while (!validInput)
+            List<string> departmentOptions = new List<string>();
+            List<int> departmentIds = new List<int>();
+
+            foreach (var department in departmentList) 
             {
-                Console.Clear();
-                Console.WriteLine("Vilken avdelning ska den anställda jobba i?");
-
-                foreach (var department in departmentList)
-                {
-                    Console.WriteLine($"{department.Id}. {department.Name}");
-                }
-
-                if (errorMessage != null)
-                {
-                    ErrorMessage(errorMessage);
-                    errorMessage = null;
-                }
-
-                int userInput = int.TryParse(Console.ReadLine(), out int result) ? result : 0;
-
-                if (departmentList.Any(department => department.Id == userInput))
-                {
-                    selectedDepartmentId = userInput;
-                    validInput = true;
-                }
-                else
-                {
-                    errorMessage = "Fel input. Skriv ett giltigt id.";
-                }
+                departmentOptions.Add($"{department.Id}. {department.Name}");
+                departmentIds.Add(department.Id);
             }
 
+            int selectedDepartmentId = ChooseId("Vilken avdelning ska den anställda jobba i?", departmentOptions, departmentIds);
 
-            validInput = false;
             // Choosing role
-            while (!validInput)
+            List<string> roleOptions = new List<string>();
+            List<int> roleIds = new List<int>();
+
+            foreach (var role in staffRoleList)
             {
-                Console.Clear();
-                Console.WriteLine("Vilken roll ska den anställda ha?");
-
-                foreach (var role in staffRoleList)
-                {
-                    Console.WriteLine($"{role.Id}. {role.Name}");
-                }
-
-                if (errorMessage != null)
-                {
-                    ErrorMessage(errorMessage);
-                    errorMessage = null;
-                }
-
-                int userInput = int.TryParse(Console.ReadLine(), out int result) ? result : 0;
-
-                if (staffRoleList.Any(staffRole => staffRole.Id == userInput))
-                {
-                    selectedRoleId = userInput;
-                    validInput = true;
-                }
-                else
-                {
-                    errorMessage = "Fel input. Skriv ett giltigt roll id.";
-                }
+                roleOptions.Add($"{role.Id}. {role.Name}");
+                roleIds.Add(role.Id);
             }
 
-            validInput = false;
+            int selectedRoleId = ChooseId("Vilken roll ska den anställda ha?", roleOptions, roleIds);
+
             // Choosing salary
-            while (!validInput)
+            bool validSalary = false;
+            while (!validSalary)
             {
                 Console.Clear();
                 Console.WriteLine("Vad blir deras lön?");
@@ -557,7 +516,7 @@ namespace Labb4_Individuell_Projekt
                 if (userInput > 0)
                 {
                     salary = userInput;
-                    validInput = true;
+                    validSalary = true;
                 }
                 else
                 {
