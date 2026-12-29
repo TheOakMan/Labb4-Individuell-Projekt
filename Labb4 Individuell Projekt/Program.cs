@@ -22,6 +22,7 @@ namespace Labb4_Individuell_Projekt
                 Console.WriteLine("3. Lägg till ny elev");
                 Console.WriteLine("4. Visa personal");
                 Console.WriteLine("5. Lägg till ny personal");
+                Console.WriteLine("6. Visa aktiva kurser");
                 Console.WriteLine("0. Avsluta Program");
 
                 if (errorMessage != null)
@@ -48,11 +49,14 @@ namespace Labb4_Individuell_Projekt
                     case "5":
                         AddStaff();
                         break;
+                    case "6":
+                        ShowActiveCourses();
+                        break;
                     case "0":
                         isRunning = false;
                         break;
                     default:
-                        errorMessage = "Fel input. Skriv ett tal mellan 0-5";
+                        errorMessage = "Fel input. Skriv ett tal mellan 0-6";
                         break;
                 }
             }
@@ -524,7 +528,36 @@ namespace Labb4_Individuell_Projekt
             Console.ReadKey();
         }
 
-       static int ChooseId(string question, List<string> options, List<int> validIds)
+
+        // 6. Show active courses
+        static void ShowActiveCourses()
+        {
+            Console.Clear();
+            Console.WriteLine("Hämtar data...");
+
+            using var context = new SchoolDbContext();
+
+            // TODO: Hämta alla aktiva kurser till en lista
+            var courseList = context.Courses.Where(courses => courses.IsActive).ToList();
+
+
+
+            Console.Clear();
+            Console.WriteLine("|==== Aktiva kurser ====|");
+
+            foreach (var course in courseList)
+            {
+                Console.WriteLine($"{course.Id}. {course.Name}");
+            }
+
+            // TODO: Skriv ut varje kurs med id och namn
+
+            Console.WriteLine("Tryck på valfri tangent för att gå tillbaka till menyn.");
+            Console.ReadKey();
+        }
+
+
+        static int ChooseId(string question, List<string> options, List<int> validIds)
         {
             int selectedId = 0;
             bool validInput= false;
