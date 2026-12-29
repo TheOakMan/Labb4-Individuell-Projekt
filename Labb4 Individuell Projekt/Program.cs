@@ -247,9 +247,6 @@ namespace Labb4_Individuell_Projekt
 
             using var context = new SchoolDbContext();
             var classList = context.Classes.ToList();
-            bool validInput = false;
-            int selectedClassId = 0;
-            string? errorMessage = null;
             string? socialSecurityNumber = "";
 
             Console.Clear();
@@ -270,34 +267,17 @@ namespace Labb4_Individuell_Projekt
             }
             Console.Clear();
             // Choosing class
-            while (!validInput)
+
+            List<string> classOptions = new List<string>();
+            List<int> classIds = new List<int>();
+
+            foreach (var schoolClass in classList)
             {
-                Console.Clear();
-                Console.WriteLine("Vilken klass ska eleven gå i?");
-
-                foreach (var schoolClass in classList)
-                {
-                    Console.WriteLine($"{schoolClass.Id}. {schoolClass.Name}");
-                }
-
-                if (errorMessage != null)
-                {
-                    ErrorMessage(errorMessage);
-                    errorMessage = null;
-                }
-
-                int userInput = int.TryParse(Console.ReadLine(), out int result) ? result : 0;
-
-                if (classList.Any(schoolClass => schoolClass.Id == userInput))
-                {
-                    selectedClassId = userInput;
-                    validInput = true;
-                }
-                else
-                {
-                    errorMessage = "Fel input. Skriv ett giltigt klassnummer.";
-                }
+                classOptions.Add($"{schoolClass.Id}. {schoolClass.Name}");
+                classIds.Add( schoolClass.Id );
             }
+
+            int selectedClassId = ChooseId("Vilken klass ska eleven gå i?", classOptions, classIds);
 
             Student newStudent = new Student
             {
