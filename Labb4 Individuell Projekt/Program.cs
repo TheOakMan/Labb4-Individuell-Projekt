@@ -1,7 +1,8 @@
 ﻿using Labb4_Individuell_Projekt.Data;
 using Labb4_Individuell_Projekt.Models;
-using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Client.NativeInterop;
+using System.Globalization;
 
 namespace Labb4_Individuell_Projekt
 {
@@ -23,6 +24,7 @@ namespace Labb4_Individuell_Projekt
                 Console.WriteLine("4. Visa personal");
                 Console.WriteLine("5. Lägg till ny personal");
                 Console.WriteLine("6. Visa aktiva kurser");
+                Console.WriteLine("7. Visa antal lärare per avdelning");
                 Console.WriteLine("0. Avsluta Program");
 
                 if (errorMessage != null)
@@ -52,11 +54,14 @@ namespace Labb4_Individuell_Projekt
                     case "6":
                         ShowActiveCourses();
                         break;
+                    case "7":
+                        ShowTeachersPerDepartment();
+                        break;
                     case "0":
                         isRunning = false;
                         break;
                     default:
-                        errorMessage = "Fel input. Skriv ett tal mellan 0-6";
+                        errorMessage = "Fel input. Skriv ett tal mellan 0-7";
                         break;
                 }
             }
@@ -537,10 +542,7 @@ namespace Labb4_Individuell_Projekt
 
             using var context = new SchoolDbContext();
 
-            // TODO: Hämta alla aktiva kurser till en lista
             var courseList = context.Courses.Where(courses => courses.IsActive).ToList();
-
-
 
             Console.Clear();
             Console.WriteLine("|==== Aktiva kurser ====|");
@@ -550,12 +552,47 @@ namespace Labb4_Individuell_Projekt
                 Console.WriteLine($"{course.Id}. {course.Name}");
             }
 
-            // TODO: Skriv ut varje kurs med id och namn
-
             Console.WriteLine("Tryck på valfri tangent för att gå tillbaka till menyn.");
             Console.ReadKey();
         }
 
+
+        // 7. Show number of teachers per department
+        static void ShowTeachersPerDepartment()
+        {
+            Console.Clear();
+            Console.WriteLine("Hämtar data...");
+
+            using var context = new SchoolDbContext();
+
+            var departmentList = context.Departments.ToList();
+
+            var teacherList = context.Staff.Where(staff => staff.StaffRole.Name == "Lärare").ToList();
+
+            Console.Clear();
+            Console.WriteLine("|==== Lärare per avdelning ====|");
+
+            foreach (var department in departmentList)
+            {
+                Console.WriteLine($"|=={department.Name}==|");
+                int teacherCount = teacherList.Count(staff => staff.DepartmentId == department.Id);
+
+                if (teacherCount > 0)
+                {
+                    Console.WriteLine($"Antal lärare: {teacherCount}\n");
+                }
+                else
+                {
+                    Console.WriteLine("Inga lärare\n");
+                }
+              
+            }
+
+
+
+            Console.WriteLine("Tryck på valfri tangent för att gå tillbaka till menyn.");
+            Console.ReadKey();
+        }
 
         static int ChooseId(string question, List<string> options, List<int> validIds)
         {
