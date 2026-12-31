@@ -25,6 +25,7 @@ namespace Labb4_Individuell_Projekt
                 Console.WriteLine("6. Visa aktiva kurser");
                 Console.WriteLine("7. Visa antal lärare per avdelning");
                 Console.WriteLine("8. Sätt betyg");
+                Console.WriteLine("9. Visa studentinformation");
                 Console.WriteLine("0. Avsluta Program");
 
                 if (errorMessage != null)
@@ -60,11 +61,14 @@ namespace Labb4_Individuell_Projekt
                     case "8":
                         SetGrade();
                         break;
+                    case "9":
+                        ShowStudentInformation();
+                        break;
                     case "0":
                         isRunning = false;
                         break;
                     default:
-                        errorMessage = "Fel input. Skriv ett tal mellan 0-8"; 
+                        errorMessage = "Fel input. Skriv ett tal mellan 0-9"; 
                         break;
                 }
             }
@@ -681,6 +685,7 @@ namespace Labb4_Individuell_Projekt
 
             int selectedGradeScoreId = ChooseId("Vilket betyg ska eleven få?", gradeOptions, gradeScoreIds);
 
+            // Saving new grade
             try
             {
                 Grade newGrade = new Grade
@@ -710,6 +715,61 @@ namespace Labb4_Individuell_Projekt
                 ErrorMessage($"Betyget kunde inte sparas: {exception.Message}");
             }
 
+            Console.WriteLine("Tryck på valfri tangent för att gå tillbaka till menyn.");
+            Console.ReadKey();
+        }
+
+        // 9. Show student information
+        static void ShowStudentInformation()
+        {
+            Console.Clear();
+            Console.WriteLine("Hämtar data...");
+
+            using var context = new SchoolDbContext();
+
+            var studentList = context.Students
+                .Include(student => student.Class)
+                .Include(student => student.Enrollments)
+                    .ThenInclude(enrollment => enrollment.Course)
+                .Include(student => student.Enrollments)
+                    .ThenInclude(enrollment => enrollment.Grades)
+                        .ThenInclude(grade => grade.GradeScore)
+                .ToList();
+
+            Console.Clear();
+            Console.WriteLine("|==== Studentinformation ====|");
+
+
+            foreach (var student in studentList)
+            {
+                Console.WriteLine($"| {student.FirstName} {student.LastName}. {student.Class.Name} |");
+
+                if (student.Enrollments.Count == 0)
+                {
+                    Console.WriteLine($"| Går inte i några kurser |");
+                }
+
+                foreach (var enrollment in student.Enrollments)
+                {
+
+                    var latestGrade = enrollment.Grades
+                        .OrderByDescending(grade => grade.Id)
+                        .FirstOrDefault();
+                    if(latestGrade != null)
+                    {
+                        Console.WriteLine($"| {enrollment.Course.Name}: {latestGrade.GradeScore.Letter} |");
+                    }
+                    else
+                    {
+                        Console.WriteLine($"| {enrollment.Course.Name}: Inget betyg än |");
+                    }
+                }
+                Console.WriteLine();
+            }
+
+            // TODO: Yttre foreach: gå igenom eleverna, skriv ut namn och klass
+
+            // TODO: Inre foreach: gå igenom student.Enrollments, skriv ut kursens namn
 
             Console.WriteLine("Tryck på valfri tangent för att gå tillbaka till menyn.");
             Console.ReadKey();
