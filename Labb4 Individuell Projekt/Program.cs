@@ -1,7 +1,6 @@
 ﻿using Labb4_Individuell_Projekt.Data;
 using Labb4_Individuell_Projekt.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Identity.Client.NativeInterop;
 using System.Globalization;
 
 namespace Labb4_Individuell_Projekt
@@ -25,6 +24,7 @@ namespace Labb4_Individuell_Projekt
                 Console.WriteLine("5. Lägg till ny personal");
                 Console.WriteLine("6. Visa aktiva kurser");
                 Console.WriteLine("7. Visa antal lärare per avdelning");
+                Console.WriteLine("8. Sätt betyg");
                 Console.WriteLine("0. Avsluta Program");
 
                 if (errorMessage != null)
@@ -57,11 +57,14 @@ namespace Labb4_Individuell_Projekt
                     case "7":
                         ShowTeachersPerDepartment();
                         break;
+                    case "8":
+                        SetGrade();
+                        break;
                     case "0":
                         isRunning = false;
                         break;
                     default:
-                        errorMessage = "Fel input. Skriv ett tal mellan 0-7";
+                        errorMessage = "Fel input. Skriv ett tal mellan 0-8"; 
                         break;
                 }
             }
@@ -282,7 +285,7 @@ namespace Labb4_Individuell_Projekt
 
             foreach (var schoolClass in classList)
             {
-                classOptions.Add($"{schoolClass.Id}. {schoolClass.Name}");
+                classOptions.Add(schoolClass.Name);
                 classIds.Add( schoolClass.Id );
             }
 
@@ -468,7 +471,7 @@ namespace Labb4_Individuell_Projekt
 
             foreach (var department in departmentList) 
             {
-                departmentOptions.Add($"{department.Id}. {department.Name}");
+                departmentOptions.Add(department.Name);
                 departmentIds.Add(department.Id);
             }
 
@@ -480,7 +483,7 @@ namespace Labb4_Individuell_Projekt
 
             foreach (var role in staffRoleList)
             {
-                roleOptions.Add($"{role.Id}. {role.Name}");
+                roleOptions.Add(role.Name);
                 roleIds.Add(role.Id);
             }
 
@@ -588,6 +591,124 @@ namespace Labb4_Individuell_Projekt
               
             }
 
+            Console.WriteLine("Tryck på valfri tangent för att gå tillbaka till menyn.");
+            Console.ReadKey();
+        }
+
+        // 8. Set grade
+        static void SetGrade()
+        {
+            Console.Clear();
+            Console.WriteLine("Hämtar data...");
+
+            using var context = new SchoolDbContext();
+
+            // Choosing class
+            var classList = context.Classes.ToList();
+            List<string> classOptions = new List<string>();
+            List<int> classIds = new List<int>();
+
+            foreach (var schoolclass in classList) 
+            {
+                classOptions.Add(schoolclass.Name);
+                classIds.Add(schoolclass.Id);
+            }
+
+            int selectedClassId = ChooseId("Vilken klass ska du sätta betyg i?", classOptions, classIds);
+
+            // Choosing student
+            var studentList = context.Students.Where(student => student.Class.Id == selectedClassId).ToList();
+            List<string> studentOptions = new List<string>();
+            List<int> studentIds = new List<int>();
+
+            foreach (var student in studentList)
+            {
+                studentOptions.Add($"{student.FirstName} {student.LastName}");
+                studentIds.Add(student.Id);
+            }
+
+            int selectedStudentId = ChooseId("Vilken elev ska du sätta betyg på?", studentOptions, studentIds);
+
+            // Choosing course
+            var studentCourseList = context.Enrollments.Include(student => student.Course)
+                .Where(enrollment => enrollment.StudentId == selectedStudentId)
+                .ToList();
+
+            if (studentCourseList.Count == 0)
+            {
+                Console.WriteLine("Eleven är inte inskriven i någon kurs\n");
+                Console.WriteLine("Tryck på valfri tangent för att gå tillbaka till menyn.");
+                Console.ReadKey();
+                return;
+            }
+
+            List<string> courseOptions = new List<string>();
+            List<int> enrollmentIds = new List<int>();
+
+            foreach (var course in studentCourseList)
+            {
+                courseOptions.Add(course.Course.Name);
+                enrollmentIds.Add(course.Id);
+            }
+
+            int selectedCourse = ChooseId("Vilken kurs ska du sätta betyg i?", courseOptions, enrollmentIds);
+
+            // Choosing teacher
+            var teacherList = context.Staff.Where(staff => staff.StaffRole.Name == "Lärare").ToList();
+
+            List<string> teacherOptions = new List<string>();
+            List<int> teacherIds = new List<int>();
+
+            foreach (var teacher in teacherList)
+            {
+                teacherOptions.Add($"{teacher.FirstName} {teacher.LastName}");
+                teacherIds.Add(teacher.Id);
+            }
+
+            int selectedTeacherId = ChooseId("Vilken lärare ska sätta betyget?", teacherOptions, teacherIds);
+
+            // Choosing grade
+            var gradeScoreList = context.GradeScores.ToList();
+            
+            List<string> gradeOptions = new List<string>();
+            List<int> gradeScoreIds = new List<int>();
+
+            foreach (var gradeScore in gradeScoreList)
+            {
+                gradeOptions.Add(gradeScore.Letter);
+                gradeScoreIds.Add(gradeScore.Id);
+            }
+
+            int selectedGradeScoreId = ChooseId("Vilket betyg ska eleven få?", gradeOptions, gradeScoreIds);
+
+            try
+            {
+                Grade newGrade = new Grade
+                {
+                    GradeDate = DateOnly.FromDateTime(DateTime.Today),
+                    EnrollmentId = selectedCourse,
+                    GradeScoreId = selectedGradeScoreId,
+                    StaffId = selectedTeacherId
+                };
+                context.Grades.Add(newGrade);
+
+                var enrollment = studentCourseList.FirstOrDefault(enrollment => enrollment.Id == selectedCourse);
+
+                if (enrollment != null) 
+                {
+                    enrollment.IsOngoing = false;
+                }
+
+                Console.Clear();
+                context.SaveChanges();
+                Console.WriteLine("Betyget har sparats!");
+
+            }
+            catch (Exception exception)
+            {
+                Console.Clear();
+                ErrorMessage($"Betyget kunde inte sparas: {exception.Message}");
+            }
 
 
             Console.WriteLine("Tryck på valfri tangent för att gå tillbaka till menyn.");
@@ -606,9 +727,9 @@ namespace Labb4_Individuell_Projekt
                 Console.WriteLine(question);
 
 
-                foreach (var option in options)
+                for (int i = 0; i < options.Count; i++)
                 {
-                    Console.WriteLine(option);
+                    Console.WriteLine($"{i + 1}. {options[i]}");
                 }
 
                 if (errorMessage != null)
@@ -619,9 +740,9 @@ namespace Labb4_Individuell_Projekt
 
                 int userInput = int.TryParse(Console.ReadLine(), out int result) ? result : 0;
 
-                if (validIds.Contains(userInput))
+                if (userInput >= 1 && userInput <= validIds.Count)
                 {
-                    selectedId = userInput;
+                    selectedId = validIds[userInput - 1];
                     validInput = true;
                 }
                 else
@@ -631,6 +752,7 @@ namespace Labb4_Individuell_Projekt
             }
             return selectedId;
         }
+
 
         static void ErrorMessage(string message)
         {
