@@ -263,17 +263,27 @@ namespace Labb4_Individuell_Projekt
 
             using var context = new SchoolDbContext();
             var classList = context.Classes.ToList();
+            string? firstName = "";
+            string? lastName = "";
             string? socialSecurityNumber = "";
 
             Console.Clear();
-            Console.WriteLine("|==== Lägg till ny elev ====|");
 
-            Console.WriteLine("\nSkriv förnamn");
-            string? firstName = Console.ReadLine() ?? "";
-            Console.Clear();
+            while (string.IsNullOrWhiteSpace(firstName) || firstName.Length > 50)
+            {
+                Console.Clear();
+                Console.WriteLine("|==== Lägg till ny elev ====|");
+               
+                Console.WriteLine("\nSkriv förnamn\n(max 50 tecken)");
+                firstName = Console.ReadLine() ?? "";
+            }
 
-            Console.WriteLine("Skriv efternamn");
-            string? lastName = Console.ReadLine() ?? "";
+            while (string.IsNullOrWhiteSpace(lastName) || lastName.Length > 50)
+            {
+                Console.Clear();
+                Console.WriteLine("Skriv efternamn\n(max 50 tecken)");
+                lastName = Console.ReadLine() ?? "";
+            }
 
             while (socialSecurityNumber.Length != 13)
             {
@@ -295,22 +305,31 @@ namespace Labb4_Individuell_Projekt
 
             int selectedClassId = ChooseId("Vilken klass ska eleven gå i?", classOptions, classIds);
 
-            Student newStudent = new Student
+            try
             {
-                FirstName = firstName,
-                LastName = lastName,
-                SocialSecurityNumber = socialSecurityNumber,
-                ClassId = selectedClassId
-            };
+                Student newStudent = new Student
+                {
+                    FirstName = firstName,
+                    LastName = lastName,
+                    SocialSecurityNumber = socialSecurityNumber,
+                    ClassId = selectedClassId
+                };
 
-            context.Students.Add(newStudent);
-            context.SaveChanges();
+                context.Students.Add(newStudent);
+                context.SaveChanges();
 
-            Console.Clear();
-            Console.WriteLine($"Eleven {firstName} {lastName} har lagts till!");
+                Console.Clear();
+                Console.WriteLine($"Eleven {firstName} {lastName} har lagts till!");
+            }
+
+            catch (Exception exception)
+            {
+                Console.Clear();
+                ErrorMessage($"Eleven kunde inte sparas: {exception.Message}");
+            }
+
             Console.WriteLine("Tryck på valfri tangent för att gå tillbaka till menyn.");
             Console.ReadKey();
-
         }
 
         // 4. Show staff
@@ -430,18 +449,25 @@ namespace Labb4_Individuell_Projekt
             var staffRoleList = context.StaffRoles.ToList();
             decimal salary = 0;
             string? errorMessage = null;
+            string? firstName = "";
+            string? lastName = "";
             string? socialSecurityNumber = "";
             DateTime dateOfEmployment = DateTime.MinValue;
 
-            Console.Clear();
-            Console.WriteLine("|==== Lägg till ny personal ====|");
+            while (string.IsNullOrWhiteSpace(firstName) || firstName.Length > 50)
+            {
+                Console.Clear();
+                Console.WriteLine("|==== Lägg till ny personal ====|");
+                Console.WriteLine("\nSkriv förnamn\n(max 50 tecken)");
+                firstName = Console.ReadLine() ?? "";
+            }
 
-            Console.WriteLine("\nSkriv förnamn");
-            string? firstName = Console.ReadLine() ?? "";
-            Console.Clear();
-
-            Console.WriteLine("Skriv efternamn");
-            string? lastName = Console.ReadLine() ?? "";
+            while (string.IsNullOrWhiteSpace(lastName) || lastName.Length > 50)
+            {
+                Console.Clear();
+                Console.WriteLine("Skriv efternamn\n(max 50 tecken)");
+                lastName = Console.ReadLine() ?? "";
+            }
 
             while (socialSecurityNumber.Length != 13)
             {
@@ -509,7 +535,7 @@ namespace Labb4_Individuell_Projekt
 
                 decimal userInput = decimal.TryParse(Console.ReadLine(), out decimal result) ? result : 0;
 
-                if (userInput > 0)
+                if (userInput > 0 && userInput < 100000000)
                 {
                     salary = userInput;
                     validSalary = true;
@@ -519,23 +545,32 @@ namespace Labb4_Individuell_Projekt
                     errorMessage = "Fel input. Skriv ett giltigt tal.";
                 }
             }
-
-            Staff newStaff = new Staff
+            try
             {
-                FirstName = firstName,
-                LastName = lastName,
-                SocialSecurityNumber = socialSecurityNumber,
-                DateOfEmployment = DateOnly.FromDateTime(dateOfEmployment),
-                DepartmentId = selectedDepartmentId,
-                StaffRoleId = selectedRoleId,
-                Salary = salary
+                Staff newStaff = new Staff
+                {
+                    FirstName = firstName,
+                    LastName = lastName,
+                    SocialSecurityNumber = socialSecurityNumber,
+                    DateOfEmployment = DateOnly.FromDateTime(dateOfEmployment),
+                    DepartmentId = selectedDepartmentId,
+                    StaffRoleId = selectedRoleId,
+                    Salary = salary
+                };
 
-            };
-            context.Staff.Add(newStaff);
-            context.SaveChanges();
+                context.Staff.Add(newStaff);
+                context.SaveChanges();
 
-            Console.Clear();
-            Console.WriteLine($"{firstName} {lastName} har lagts till i personalen");
+                Console.Clear();
+                Console.WriteLine($"{firstName} {lastName} har lagts till i personalen");
+            }
+
+            catch(Exception exception) 
+            {
+                Console.Clear();
+                ErrorMessage($"Personal kunde inte sparas: {exception.Message}");
+            }
+
             Console.WriteLine("Tryck på valfri tangent för att gå tillbaka till menyn.");
             Console.ReadKey();
         }
@@ -640,6 +675,7 @@ namespace Labb4_Individuell_Projekt
 
             if (studentCourseList.Count == 0)
             {
+                Console.Clear();
                 Console.WriteLine("Eleven är inte inskriven i någon kurs\n");
                 Console.WriteLine("Tryck på valfri tangent för att gå tillbaka till menyn.");
                 Console.ReadKey();
