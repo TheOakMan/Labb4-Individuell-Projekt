@@ -737,16 +737,19 @@ namespace Labb4_Individuell_Projekt
                 .ToList();
 
             Console.Clear();
-            Console.WriteLine("|==== Studentinformation ====|");
+            Console.WriteLine("|========= Studentinformation =========|");
 
+            int width = 36;
 
             foreach (var student in studentList)
             {
-                Console.WriteLine($"| {student.FirstName} {student.LastName}. {student.Class.Name} |");
+                string studentRow = $"{student.FirstName} {student.LastName}. {student.Class.Name}";
+
+                Console.WriteLine($"| {studentRow.PadRight(width)} |");
 
                 if (student.Enrollments.Count == 0)
                 {
-                    Console.WriteLine($"| Går inte i några kurser |");
+                    Console.WriteLine($"| {"Går inte i några kurser".PadRight(width)} |");
                 }
 
                 foreach (var enrollment in student.Enrollments)
@@ -755,21 +758,22 @@ namespace Labb4_Individuell_Projekt
                     var latestGrade = enrollment.Grades
                         .OrderByDescending(grade => grade.Id)
                         .FirstOrDefault();
+
+                    string courseRow;
+
                     if(latestGrade != null)
                     {
-                        Console.WriteLine($"| {enrollment.Course.Name}: {latestGrade.GradeScore.Letter} |");
+                        courseRow = $"{enrollment.Course.Name}: {latestGrade.GradeScore.Letter}";
                     }
                     else
                     {
-                        Console.WriteLine($"| {enrollment.Course.Name}: Inget betyg än |");
+                        courseRow = $"{enrollment.Course.Name}: Inget betyg än";
                     }
+
+                    Console.WriteLine($"| {courseRow.PadRight(width)} |");
                 }
-                Console.WriteLine();
+                Console.WriteLine("|======================================|");
             }
-
-            // TODO: Yttre foreach: gå igenom eleverna, skriv ut namn och klass
-
-            // TODO: Inre foreach: gå igenom student.Enrollments, skriv ut kursens namn
 
             Console.WriteLine("Tryck på valfri tangent för att gå tillbaka till menyn.");
             Console.ReadKey();
